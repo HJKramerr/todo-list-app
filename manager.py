@@ -15,6 +15,8 @@ class TaskManager:
         self.save_to_file()
     
     def show_tasks(self):
+        print("-"*80)
+        self.displayHeader()
         if not self.tasks:
             print("Your list is currently empty.")
             return
@@ -27,7 +29,7 @@ class TaskManager:
             )
 
         for task in sorted_tasks:
-            print(f"\n{task.id}. {task.title}, {task.description}, ({task.priority})")
+           self.displayTasks(task)
     
     def delete_task(self, task_id):
         new_list = []
@@ -45,7 +47,7 @@ class TaskManager:
         data_to_save = []
         save_Id = {"id" : self.new_id}
         for item in self.tasks:
-            task_list = {"id" : item.id, "title": item.title, "description" : item.description, "priority" : item.priority}
+            task_list = {"id" : item.id, "title": item.title, "description" : item.description, "priority" : item.priority , "is_completed": item.is_completed}
             data_to_save.append(task_list)
         with open("tasks.json", "w") as f:
             json.dump(data_to_save, f, indent=4)
@@ -57,7 +59,7 @@ class TaskManager:
             with open("tasks.json", "r") as f:
                 data = json.load(f)
             for item in data:
-                t = Task(id=item["id"], title=item["title"], description=item["description"], priority=item["priority"])
+                t = Task(id=item["id"], title=item["title"], description=item["description"], priority=item["priority"], is_completed=item["is_completed"])
                 self.tasks.append(t)
         except FileNotFoundError:
             print("Starting Fresh!")
@@ -68,5 +70,41 @@ class TaskManager:
             self.new_id = load_id["id"]
         except: 
             self.new_id = 0
+
+    def search (self, keyword, filter):
+        results = []
+        k = keyword.lower()
+        for task in self.tasks:
+            target = ""
+            if filter == "Title" : target = task.title
+            elif filter == "Description": target = task.description
+            elif filter == "Priority" : target = task.priority
+            elif filter == "Task ID" : target = str(task.id)
+            else: target = f"{task.title}{task.description}"
+
+            if k in target.lower():
+                results.append(task)
+
+        if not results: 
+            print("No results found")
+        else:
+            for task in results:
+                self.displayTasks(task)
+        return results
+
+    def taskComplete (self, mark_complete):
+        for task in self.tasks: 
+            if task.id == mark_complete:              
+                task.is_completed = True
+        self.save_to_file()
+
+    def displayTasks(Self, task):
+        task_complete = { True: "✅", False: "❌"}
+        print(f"\n | {task.id:<2} | {task_complete.get(task.is_completed):^5} | {task.title:<10} | {task.description:<40} | {task.priority:<10}")
+
+    def displayHeader(self):
+        header = ["ID", "Status", "Title", "Description", "Priority"]
+        print(f"\n | {header[0]:<2} | {header[1]:^} | {header[2]:<10} | {header[3]:<40} | {header[4]:<10} ")
+        
 
         
